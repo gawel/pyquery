@@ -58,12 +58,21 @@ class JQueryTranslator(cssselect_xpath.HTMLTranslator):
         return xpath
 
     def xpath_last_pseudo(self, xpath):
-        """Matches the last selected element::
+        """Matches the last element in the selector's current context::
 
             >>> from pyquery import PyQuery
             >>> d = PyQuery('<div><p></p><p class="last"></p></div>')
             >>> d('p:last')
             [<p.last>]
+
+            >>> d = PyQuery('<div><p><span>A</span><span>B</span></p>'
+            ...             '<p><span>C</span><span>D</span></p></div>')
+            >>> # :last picks the last span under each matching paragraph.
+            >>> d('p span:last').text()
+            'B D'
+            >>> # Select the spans first to get one last match across both paragraphs.
+            >>> d('p span').eq(-1).text()
+            'D'
 
         ..
         """
