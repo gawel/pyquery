@@ -179,7 +179,8 @@ class PyQuery(list):
         else:
             self._parent = no_default
 
-        if 'css_translator' in kwargs:
+        custom_translator = 'css_translator' in kwargs
+        if custom_translator:
             self._translator = kwargs.pop('css_translator')
         elif self.parser in ('xml',):
             self._translator = self._translator_class(xhtml=True)
@@ -189,6 +190,7 @@ class PyQuery(list):
             self._translator = self._translator_class(xhtml=False)
 
         self.namespaces = kwargs.pop('namespaces', None)
+        selector = no_default
 
         if kwargs:
             # specific case to get the dom
@@ -220,7 +222,7 @@ class PyQuery(list):
             # get nodes
 
             # determine context and selector if any
-            selector = context = no_default
+            context = no_default
             length = len(args)
             if length == 1:
                 context = args[0]
@@ -246,14 +248,26 @@ class PyQuery(list):
             else:
                 raise TypeError(context)
 
-            # select nodes
-            if elements and selector is not no_default:
-                xpath = self._css_to_xpath(selector)
-                results = []
-                for tag in elements:
-                    results.extend(
-                        tag.xpath(xpath, namespaces=self.namespaces))
-                elements = results
+        # With parser=None, fromstring() tries lxml.etree before lxml.html,
+        # preserving tag case on well-formed XML. Match translator case
+        # sensitivity to the parsed tree so uppercase tags stay selectable.
+        if (
+            not custom_translator
+            and self.parser is None
+            and self._parent is no_default
+            and elements
+            and not any(isinstance(el, lxml.html.HtmlMixin) for el in elements)
+        ):
+            self._translator = self._translator_class(xhtml=True)
+
+        # select nodes
+        if elements and selector is not no_default:
+            xpath = self._css_to_xpath(selector)
+            results = []
+            for tag in elements:
+                results.extend(
+                    tag.xpath(xpath, namespaces=self.namespaces))
+            elements = results
 
         list.__init__(self, elements)
 
