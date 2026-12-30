@@ -221,6 +221,16 @@ class TestSelector(TestCase):
         assert len(e(":empty")) == 1
         assert len(e(":contains('Heading')")) == 8
 
+    def test_not_contains(self):
+        e = self.klass('<div><a>text</a><a>other</a><a>more text</a></div>')
+        assert [el.text for el in e('a:not(:contains("text"))')] == ['other']
+        assert [el.text for el in e('a:not(:contains(other))')] == ['text', 'more text']
+        assert [el.text for el in e('a:not(:contains("text")):not(:contains("other"))')] == []
+        assert [el.text for el in e('a:contains("text"):first')] == ['text']
+        assert [el.text for el in e('a:contains("other"):first')] == ['other']
+        assert [el.text for el in e('a:contains("other"):last')] == ['other']
+        assert [el.text for el in e('a:contains("text"):eq(1)')] == ['more text']
+
     def test_on_the_fly_dom_creation(self):
         e = self.klass(self.html)
         assert e('<p>Hello world</p>').text() == 'Hello world'
