@@ -45,6 +45,22 @@ class TestAttributeCase(TestCase):
         self.assertEqual(len(xml('X')), 1)
         self.assertEqual(len(xml('x')), 1)
 
+    def test_default_parser_upper_element_name(self):
+        root = pq('<P>123<A>234</A>345</P>')
+        self.assertTrue(root.eq(0).is_('P'))
+        self.assertFalse(root.eq(0).is_('p'))
+        self.assertEqual(len(root.find('A')), 1)
+        self.assertEqual(len(root.find('a')), 0)
+        self.assertEqual(len(pq('A', '<P>123<A>234</A>345</P>')), 1)
+        xml_decl = pq('<?xml version="1.0"?><Foo><Bar>x</Bar></Foo>')
+        self.assertEqual(len(xml_decl('Bar')), 1)
+        self.assertEqual(len(xml_decl('bar')), 0)
+        broken_html = pq('<DIV><span>hi</DIV>')
+        self.assertEqual(len(broken_html('div')), 1)
+        self.assertEqual(len(broken_html('DIV')), 1)
+        xml_elem = pq(etree.fromstring('<P>123<A>234</A>345</P>'))
+        self.assertEqual(len(xml_elem.find('A')), 1)
+
 
 class TestSelector(TestCase):
     klass = pq
