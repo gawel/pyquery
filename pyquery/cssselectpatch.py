@@ -429,7 +429,7 @@ class JQueryTranslator(cssselect_xpath.HTMLTranslator):
                 f"Expected a single string or ident for :contains(), got {function.arguments!r}")
 
         value = self.xpath_literal(function.arguments[0].value)
-        xpath.add_post_condition(f'contains(., {value})')
+        xpath.add_condition(f'contains(., {value})')
         return xpath
 
     def xpath_has_function(self, xpath, function):
